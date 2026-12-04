@@ -1,6 +1,6 @@
 // nAI's icons, all in one place: a name goes in, an icon comes out.
 //
-// The shapes are the shared Nithron pixel set, @nithron/icons 0.2.0 (Nithron Community License v1.0), copied
+// The shapes are the shared Nithron pixel set, @nithron/icons 0.3.0 (Nithron Community License v1.0), copied
 // from its svg/<name>.svg files: a 16 x 16 grid, ink (currentColor), crisp edges. Only the icons nAI uses are
 // here; an update copies them again, never edits them. Shown at 16 px (rows, buttons, navigation, states) or
 // 32 px, nothing in between: a pixel icon cannot be scaled by a fraction.
@@ -32,7 +32,7 @@ const ICON_SHAPES = {
   'off': '<path d="M4 7H12V9H4Z"/>',
   'pause': '<path d="M3 2H7V14H3ZM9 2H13V14H9Z"/>',
   'resume': '<path d="M2 2H4V3H6V4H8V5H10V6H12V7H14V9H12V10H10V11H8V12H6V13H4V14H2Z"/>',
-  'revoke': '<path d="M1 1H7V3H15V7H13V5H12V7H10V5H7V7H1ZM3 3V5H5V3ZM5 9H7V10H9V9H11V10H10V11H9V13H10V14H11V15H9V14H7V15H5V14H6V13H7V11H6V10H5Z"/>',
+  'revoke': '<path d="M1 1H2V2H1ZM2 2H3V3H2ZM3 3H4V4H3ZM2 4H3V5H4V6H3V10H7V9H8V10H9V11H8V12H2V11H1V5H2ZM4 4H5V5H4ZM6 4H8V5H9V7H8V6H7V5H6ZM5 5H6V6H5ZM6 6H7V7H6ZM7 7H8V8H7ZM9 7H15V11H13V9H12V10H11V9H10V8H9ZM8 8H9V9H8ZM9 9H10V10H9ZM10 10H11V11H10ZM11 11H12V12H11ZM12 12H13V13H12ZM13 13H14V14H13ZM14 14H15V15H14Z"/>',
 };
 
 const ICON_SIZES = [16, 32];
