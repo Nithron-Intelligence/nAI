@@ -5,6 +5,7 @@ Every entry point has a streaming variant that yields events for SSE.
 """
 
 import os
+import re
 from collections.abc import AsyncIterator
 from functools import lru_cache
 from typing import Any
@@ -15,6 +16,27 @@ from ..utils.logging import get_logger
 from .llm import LLMService, get_llm_service
 
 logger = get_logger(__name__)
+
+# A number of one or two digits right before a dot is an ordinal ("31. August", "13. Monat"), not a sentence end.
+_ORDINAL_BEFORE = re.compile(r"(?:^|\s)\d{1,2}$")
+
+
+def cut_excerpt(text: str, limit: int) -> str:
+    """At most ``limit`` characters of ``text``, ending at its last sentence end in the second half, else with "...".
+
+    A sentence end is a full stop followed by a space or the end of the text (so not a decimal point) whose word
+    is not a one- or two-digit number (so not an ordinal, as German writes dates)."""
+    if len(text) <= limit:
+        return text
+    end = -1
+    for match in re.finditer(r"\.", text[:limit]):
+        i = match.start()
+        followed_by_space = i + 1 == len(text) or text[i + 1].isspace()
+        if followed_by_space and not _ORDINAL_BEFORE.search(text[:i]):
+            end = i
+    if end > limit // 2:
+        return text[: end + 1]
+    return text[:limit] + "..."
 
 
 SYSTEM_PROMPT = """You are a helpful AI assistant that answers questions based on the provided context documents.
@@ -119,13 +141,7 @@ class AnswererService:
 
         excerpts = []
         for i, cit in enumerate(citations[:3], 1):
-            text = cit.text[:max_excerpt_length]
-            if len(cit.text) > max_excerpt_length:
-                last_period = text.rfind(".")
-                if last_period > max_excerpt_length // 2:
-                    text = text[: last_period + 1]
-                else:
-                    text = text + "..."
+            text = cut_excerpt(cit.text, max_excerpt_length)
             excerpts.append(f"**[{i}] {source_label(cit)}**\n> {text}")
 
         joined = "\n\n".join(excerpts)

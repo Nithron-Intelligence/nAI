@@ -5,6 +5,12 @@ All notable changes to nAI. Versions follow [semantic versioning](https://semver
 
 ## [Unreleased]
 
+### Fixed
+- **Extractive answers no longer cut an excerpt at an ordinal or a decimal point.** "bis zum 31. August" ended
+  the excerpt at "31." (German writes ordinals with a dot), and a price like "164.50" could end it at "164.". A
+  sentence end is now a full stop before a space or the end of the text whose word is not a one- or two-digit
+  number. Affects every client (`/ask`, `/chat`, `/v1`, MCP).
+
 ### Added
 - **nOS template: share access through `nos-app-nai`.** The container joins the group nOS passes as
   `NOS_APP_GID`, so it reads exactly the shares the admin opened to nAI (read-only; needs nOS phase 5). Without
