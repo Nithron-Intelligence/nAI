@@ -1,6 +1,6 @@
 {
   "name": "vane-1-rc2",
-  "purpose": "First full Vane 1 run: Granite R2 97m on the round-9/10 data (61,847 pairs after the consistency filter, 32x the pilot). Learns whether this much data moves Granite on v1 dev, where 1,875 pairs (rc1) did not. A release candidate only if it beats plain Granite on v1 dev; no publication and no default change without the human.",
+  "purpose": "First full Vane 1 run: Granite R2 97m on the round-9/10 data (61,847 pairs after the consistency filter, nearly 33x the pilot's 1,875). Learns whether this much data moves Granite on v1 dev, where 1,875 pairs (rc1) did not. A release candidate only if it beats plain Granite on v1 dev; no publication and no default change without the human.",
   "base_model": "ibm-granite/granite-embedding-97m-multilingual-r2",
   "teacher": "mistral-small3.1 (Apache-2.0, Ollama Q4_K_M)",
   "data": {
