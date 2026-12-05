@@ -367,7 +367,9 @@ function markMatches(text, question) {
 
 function renderCitations(citations, question = '') {
   return citations.map((cit, i) => {
-    const excerpt = cit.text.length > 300 ? `${cit.text.slice(0, 300)}…` : cit.text;
+    // A Markdown section's excerpt starts with its heading marks; the location already names the section.
+    const text = cit.text.replace(/^#{1,6}\s+/, '');
+    const excerpt = text.length > 300 ? `${text.slice(0, 300)}…` : text;
     return `
     <li class="citation">
       <span class="citation-rank mono">${i + 1}</span>
@@ -731,7 +733,9 @@ async function sendChatMessage() {
       } else if (event === 'error') {
         showToast(data.message, 'warning');
       } else if (event === 'done') {
-        bubble.innerHTML = renderMarkdown(reply) + chatSources(citations);
+        // As on Ask: the chips name the passages, so an extractive reply is one line, not the quoted excerpts.
+        const extractive = data.method === 'extractive' && citations.length > 0;
+        bubble.innerHTML = (extractive ? EXTRACTIVE_NOTE : renderMarkdown(reply)) + chatSources(citations);
       }
     });
   } catch (e) {

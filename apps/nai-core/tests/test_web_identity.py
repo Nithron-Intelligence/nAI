@@ -157,8 +157,14 @@ def test_a_tip_with_a_docs_url_links_the_words_the_docs() -> None:
     assert plain == "No GPU &lt;b>: use a remote Ollama."
 
 
-def test_the_ask_screen_shows_one_line_for_an_extractive_answer() -> None:
-    # nai-core's extractive text quotes the passages for API clients; the page lists them under Sources already.
+def test_ask_and_chat_show_one_line_for_an_extractive_answer() -> None:
+    # nai-core's extractive text quotes the passages for API clients; the page lists them (Sources, chips) already.
     main = (WEB / "main.js").read_text("utf-8")
     assert "No language model is set up, so the passages below are the answer." in main
-    assert "extractive ? EXTRACTIVE_NOTE : renderMarkdown(answer)" in main
+    assert "extractive ? EXTRACTIVE_NOTE : renderMarkdown(answer)" in main  # Ask
+    assert "extractive ? EXTRACTIVE_NOTE : renderMarkdown(reply)" in main  # Chat
+
+
+def test_source_excerpts_drop_markdown_heading_marks() -> None:
+    main = (WEB / "main.js").read_text("utf-8")
+    assert "cit.text.replace(/^#{1,6}\\s+/, '')" in main

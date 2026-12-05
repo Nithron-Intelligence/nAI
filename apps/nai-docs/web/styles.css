@@ -1162,8 +1162,17 @@ mark {
     padding-right: var(--space-4);
   }
 
+  /* The path gets the whole first line (beside its icon); the score and Open go on the line below it. */
   .citation-head {
     flex-wrap: wrap;
+  }
+
+  .citation-source {
+    flex-basis: calc(100% - 16px - var(--space-3));
+  }
+
+  .citation-score {
+    margin-left: calc(16px + var(--space-3));
   }
 
   .facts,
