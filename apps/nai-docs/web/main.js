@@ -453,6 +453,9 @@ function withCursor(html) {
 // Ask Functionality
 // =============================================================================
 
+// What the Ask screen shows for an extractive answer (no language model): the passages are listed under it.
+const EXTRACTIVE_NOTE = '<p>No language model is set up, so the passages below are the answer.</p>';
+
 async function askQuestion() {
   const question = elements.questionInput.value.trim();
   if (!question) {
@@ -470,6 +473,8 @@ async function askQuestion() {
   elements.resultsArea.classList.remove('hidden');
 
   let answer = '';
+  let hasPassages = false;
+  let extractive = false;
   try {
     await streamCall('/ask/stream', {
       question,
@@ -477,6 +482,7 @@ async function askQuestion() {
       use_llm: elements.useLlm.checked,
     }, (event, data) => {
       if (event === 'citations') {
+        hasPassages = data.length > 0;
         elements.citationsList.innerHTML = data.length
           ? renderCitations(data, question)
           : '<li class="empty"><p class="pixel pixel-16">No matching passage.</p><p>Try other words, or check that the file is indexed under Documents.</p></li>';
@@ -489,9 +495,12 @@ async function askQuestion() {
       } else if (event === 'done') {
         const model = data.model ? ` · ${data.model}` : '';
         elements.resultMethod.textContent = `${data.method}${model}`;
+        extractive = data.method === 'extractive' && hasPassages;
       }
     });
-    elements.answerContent.innerHTML = renderMarkdown(answer);
+    // nai-core's extractive answer quotes the passages, for API clients that have no list of them; here the
+    // Sources list below already shows them, so the page says so in one line instead.
+    elements.answerContent.innerHTML = extractive ? EXTRACTIVE_NOTE : renderMarkdown(answer);
   } catch (e) {
     elements.resultsArea.classList.add('hidden');
     showToast(`The question could not be answered: ${e.message}`, 'error');
@@ -877,6 +886,15 @@ function keywordOnlyNotice(emb) {
     </div>`;
 }
 
+/** A recommendation from /system. One that ends in ": https://..." links its words "the docs" there. */
+function tipHtml(text) {
+  const match = text.match(/^(.*): (https:\/\/\S+)$/);
+  if (!match) return escapeHtml(text);
+  const link = `<a href="${escapeHtml(match[2])}" target="_blank" rel="noopener">the docs</a>`;
+  const words = escapeHtml(match[1]);
+  return (words.includes('the docs') ? words.replace('the docs', link) : `${words} (${link})`) + '.';
+}
+
 async function confirmReindex() {
   const btn = document.getElementById('reindexBtn');
   if (btn) { btn.disabled = true; btn.textContent = 'Starting'; }
@@ -937,7 +955,7 @@ async function loadSystemInfo() {
     ];
     elements.systemInfo.innerHTML = keywordOnlyNotice(emb) + reindexNotice(emb) + systemMeters(sys)
       + `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join('')}</dl>`
-      + (sys.recommendations.length ? `<ul class="tips">${sys.recommendations.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>` : '');
+      + (sys.recommendations.length ? `<ul class="tips">${sys.recommendations.map(r => `<li>${tipHtml(r)}</li>`).join('')}</ul>` : '');
     const reindexBtn = document.getElementById('reindexBtn');
     if (reindexBtn) reindexBtn.addEventListener('click', confirmReindex);
     elements.sourceRootsHint.textContent = `Must be inside: ${sys.sources.allowed_roots.join(', ')}`;

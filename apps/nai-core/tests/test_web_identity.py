@@ -128,3 +128,37 @@ def test_code_scanner_colours_only_what_it_can_read() -> None:
     assert "tok-string" not in prose  # an apostrophe in prose is not a string
     assert html is None  # a language the scanner cannot read stays plain
     assert "tok-" not in inline  # inline code stays ink
+
+
+def _function_source(script: str, name: str) -> str:
+    """The source of one top-level function in a web script (it ends at the first line that is a lone '}')."""
+    match = re.search(rf"^function {name}\(.*?^\}}$", script, re.S | re.M)
+    assert match, f"{name} not found"
+    return match.group(0)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js to run the web UI's helper")
+def test_a_tip_with_a_docs_url_links_the_words_the_docs() -> None:
+    main = (WEB / "main.js").read_text("utf-8")
+    stub = (
+        "const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\"/g, '&quot;');\n"
+    )
+    script = (
+        stub + _function_source(main, "tipHtml") + "\nconsole.log(JSON.stringify(["
+        "tipHtml('Reranking is off; the docs say why: https://example.org/a#b'),"
+        "tipHtml('No GPU <b>: use a remote Ollama.'),"
+        "]));"
+    )
+    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
+    linked, plain = json.loads(result.stdout)
+    assert linked == (
+        'Reranking is off; <a href="https://example.org/a#b" target="_blank" rel="noopener">the docs</a> say why.'
+    )
+    assert plain == "No GPU &lt;b>: use a remote Ollama."
+
+
+def test_the_ask_screen_shows_one_line_for_an_extractive_answer() -> None:
+    # nai-core's extractive text quotes the passages for API clients; the page lists them under Sources already.
+    main = (WEB / "main.js").read_text("utf-8")
+    assert "No language model is set up, so the passages below are the answer." in main
+    assert "extractive ? EXTRACTIVE_NOTE : renderMarkdown(answer)" in main

@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from app import hardware
 from app.config import Settings
-from app.hardware import HardwareInfo, reranker_auto_decision
+from app.hardware import HardwareInfo, recommendations, reranker_auto_decision
 
 # Simulated NAS from evals/results/simulated-nas-2026-11-23.md: docker --cpus=2 --memory=4g on a 16-core host.
 SIMULATED_NAS = HardwareInfo(
@@ -143,3 +143,18 @@ def test_system_reports_auto_off_for_the_default_reranker_on_fast_hardware(
     reranker = body["features"]["reranker"]
     assert reranker["active"] is False and "not cleared" in reranker["reason"]
     assert any("NAI_RERANKER=on" in tip for tip in body["recommendations"])
+
+
+def test_the_screen_says_what_to_do_and_the_docs_say_why() -> None:
+    # On a fast machine only the model's training data keeps auto off: the tip on "This machine" names the
+    # switch and links the docs, and carries no licensing analysis (that stays in /system's reason and the docs).
+    tips = recommendations(DESKTOP, "BAAI/bge-reranker-v2-m3-int8")
+    rerank_tip = next(tip for tip in tips if "Reranking" in tip)
+    assert rerank_tip.startswith("Reranking is off. Set NAI_RERANKER=on to turn it on")
+    assert rerank_tip.endswith(hardware.RERANKER_DOCS_URL)
+    assert not any("cleared" in tip or "non-commercial" in tip for tip in tips)
+    # a machine too small for reranking keeps the hardware reason, which is what the admin can act on
+    small = next(
+        tip for tip in recommendations(SIMULATED_NAS, "BAAI/bge-reranker-v2-m3-int8") if "Reranking" in tip
+    )
+    assert small.startswith("Reranking stays off on this machine (2 cores")

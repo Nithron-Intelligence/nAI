@@ -11,6 +11,11 @@ All notable changes to nAI. Versions follow [semantic versioning](https://semver
   the variable it falls back to GID 1000, the current PGID, so older nOS behaves as before.
 
 ### Changed
+- **Shorter texts on two screens.** On "This machine", when only the reranker's training data keeps it off, the
+  tip says what to do ("Reranking is off. Set NAI_RERANKER=on to turn it on") and links the docs for why; the
+  licensing reason stays in `/system`'s `reason` and the docs. On Ask, an extractive answer (no language model) shows
+  one line, "No language model is set up, so the passages below are the answer.", since Sources lists the passages;
+  `/ask`, `/v1` and MCP still return nai-core's full extractive text.
 - **Web interface on the Nithron identity (phase 1).** One ground with hairlines and no hue: colours come only
   from the Nithron tokens (copied as `web/nithron-tokens.css`), so nAI follows the system's light or dark theme
   by default (Settings can still pin one). The gradient, shadows, glow, glass, floating background and entrance

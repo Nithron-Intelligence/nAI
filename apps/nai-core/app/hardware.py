@@ -244,6 +244,9 @@ RERANKER_MIN_AVAILABLE_GB = 2.0  # int8 model (0.57 GB download) needs ~1-1.5 GB
 # NAI_RERANKER=on still runs any model: that choice is the admin's.
 LINEAGE_CLEARED_RERANKERS: frozenset[str] = frozenset()
 
+# Where the reranker policy is explained; the This machine screen links to it.
+RERANKER_DOCS_URL = "https://github.com/Nithron-Intelligence/nAI/blob/main/docs/ARCHITECTURE.md#search"
+
 
 def reranker_auto_decision(hw: HardwareInfo, model: str | None = None) -> tuple[bool, str]:
     """Whether NAI_RERANKER=auto turns the reranker on for this machine, with a short reason. With ``model``,
@@ -357,6 +360,13 @@ def recommendations(hw: HardwareInfo, reranker_model: str | None = None) -> list
     rerank_on, reason = reranker_auto_decision(hw, reranker_model)
     if rerank_on:
         tips.append(f"Reranking runs automatically here ({reason}); NAI_RERANKER=off turns it off.")
+    elif reranker_auto_decision(hw)[0]:
+        # The machine is fast enough; only the model's training data keeps auto off. The screen says what to do,
+        # the docs say why (a licensing analysis does not belong on a status screen).
+        tips.append(
+            "Reranking is off. Set NAI_RERANKER=on to turn it on; the docs say why it is off by default: "
+            f"{RERANKER_DOCS_URL}"
+        )
     else:
         tips.append(
             f"Reranking stays off on this machine ({reason}); NAI_RERANKER=false keeps it off, "
