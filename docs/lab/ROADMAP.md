@@ -161,6 +161,43 @@ Exit criteria:
   Nox), with a one-click way back to the previous model; NithronOS bundles them.
 - A public nai-bench leaderboard file in this repo; external submissions welcome.
 
+### Stage 5 – Document-reading model (planned, not started)
+
+Added 2026-12-06 on the maintainer's request. No work starts before Stages 1 and 2 have shipped. The family
+name is not chosen yet (one syllable, see [MODEL_NAMING.md](MODEL_NAMING.md)).
+
+The job: read scanned letters, receipts, phone photos and payslips, mainly in Dutch and French (Belgian
+administrative mail: health fund, insurance, tax, social contributions), and return a fixed set of fields:
+document kind, sender, date, amount and due date, each with an explicit "not found".
+
+First user: an internal back-office tool that suggests these fields and has a person confirm each one. For
+now it uses off-the-shelf parts: Tesseract OCR plus Qwen3-4B-Instruct (llama-server with a JSON schema),
+and Qwen3-VL as an optional fallback for phone photos. The Nithron model replaces those parts behind the
+same OpenAI-compatible endpoint, so switching is a config change.
+
+Target hardware: CPU only, 8 cores without AVX-512 (Intel Haswell class), 3–4 GB of RAM for the model,
+30–60 s per page, running as a capped background service on a shared server.
+
+Deliverables:
+
+- The model, with output constrained to the field schema. One model that reads the page image, or a small
+  reader plus a text model: decided by measurement on the eval set below.
+- A CPU export (GGUF or ONNX) served through an OpenAI-compatible endpoint.
+- A document-extraction eval set with expected fields per document, a fixed dev/test split and a human
+  reviewer for every item. Its documents are made for the purpose, never real user mail, and none of them
+  is used to generate or select training data.
+- Training data: synthetic documents (rendered letters, receipts and payslips, with scan and phone-photo
+  degradation) generated from templates and open-weight models, plus permissively licensed public document
+  datasets. Never the documents of the tool above, nor the corrections people make there (principle 1).
+
+Exit criteria (eval-set test split):
+
+- Better per-field accuracy than the off-the-shelf pipeline it replaces (Tesseract + Qwen3-4B-Instruct),
+  overall and per document kind. "Not found" for an absent field counts as correct; an invented value
+  counts as wrong.
+- Fits the target hardware above.
+- Licenses of the base model, the generator and all data recorded and compatible with the release license.
+
 ## Open questions
 
 1. **Reference hardware.** Which NAS profiles do we measure on? Proposal: Intel N100 (4C, 16 GB), an
@@ -176,6 +213,7 @@ Exit criteria:
 6. **Opt-in data.** Do we ever want opt-in "donate this question" feedback from nAI users? If yes, it
    needs consent UI, anonymization and its own ADR; until then the answer is no.
 7. **OCR.** Swedish/French/Portuguese scans need more Tesseract language packs (the image ships `eng+deu`);
-   is OCR quality a lab topic (Docling, small VLMs) or out of scope?
+   OCR quality as such is now part of Stage 5 (decided 2026-12-06); open is whether nAI's indexer later
+   uses that model too, or keeps Tesseract.
 8. **Stage 2 compute.** Fine-tuning a 1–4B model fits the local 24 GB GPU with LoRA; is ROCm tooling
    reliable enough, or do we rent NVIDIA time for training runs?
